@@ -4,19 +4,34 @@ Tags: monitoring, uptime, ssl, updates, deployment
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Checks your site with DeployWatchers right after plugins, themes or WordPress core are updated, and alerts you if something broke.
+Checks SSL, DNS, redirects, security headers, robots.txt, sitemap and noindex from outside your server after plugin, theme and core updates.
 
 == Description ==
 
-Most WordPress breakages happen right after an update: a plugin update throws a fatal error, a theme update drops a security header, a core update changes redirects or robots.txt. Scheduled monitoring notices that only at its next run.
+An update can leave every page looking fine and still break something around it: a security header disappears, a redirect changes, robots.txt starts blocking search engines, the sitemap returns an error, or a page is suddenly marked noindex. You do not see that by opening the site after an update.
 
-This plugin tells [DeployWatchers](https://deploywatchers.com/?utm_source=wordpress&utm_medium=referral&utm_campaign=wp_plugin_2026_12&utm_content=readme) every time plugins, themes or WordPress core are updated, including automatic updates. DeployWatchers records the update as a deployment and checks the site right away: uptime, SSL certificate, redirects, security headers, robots.txt, sitemap, DNS and more. If something changed for the worse, you get an alert and can see which update it followed.
+This plugin tells [DeployWatchers](https://deploywatchers.com/?utm_source=wordpress&utm_medium=referral&utm_campaign=wp_plugin_2026_12&utm_content=readme) when plugins, themes or WordPress core are updated, including automatic updates. DeployWatchers then checks the site from its own servers, the way visitors and search engines reach it, and compares the result with the previous check.
 
-**What it does**
+**What is checked after an update**
+
+* Uptime and SSL certificate
+* DNS records, including the DMARC record
+* Redirects
+* Security headers and security.txt
+* robots.txt and sitemap
+* SEO tags of the monitored page: noindex, canonical, title and Open Graph
+
+If something changed for the worse, you get an alert that also names the last reported update, for example `akismet 5.3.1 (production), 6 minutes before detection`.
+
+**When another plugin fits better**
+
+The plugin does not roll back updates, and the free plan does not compare screenshots or look for JavaScript errors (paid DeployWatchers plans do). If you want checks of page layout or content that run entirely on your own server, choose a plugin made for that. The two approaches work well together.
+
+**What the plugin does**
 
 * Reports plugin, theme and core updates (manual, bulk and automatic).
 * Optionally reports plugin activation, deactivation and theme switches.
@@ -82,6 +97,10 @@ The update itself is never affected. The failure is shown in the Recent reports 
 2. Recent reports after a plugin update.
 
 == Changelog ==
+
+= 1.0.1 =
+* The WordPress version is now read when the report is sent, without loading core files.
+* Clearer description of what is checked.
 
 = 1.0.0 =
 * First release.

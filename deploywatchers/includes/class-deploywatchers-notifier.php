@@ -18,6 +18,7 @@ final class DeployWatchers_Notifier {
 	const EVENT          = 'deploywatchers_send_report';
 	const PENDING_OPTION = 'deploywatchers_pending';
 	const DELAY          = 30;
+	const CORE_ITEM      = 'WordPress core';
 
 	/**
 	 * Hooks into WordPress.
@@ -68,7 +69,8 @@ final class DeployWatchers_Notifier {
 				self::queue( trim( 'theme ' . $slug . ' ' . $theme->get( 'Version' ) ) );
 			}
 		} elseif ( 'core' === $type && self::enabled( 'core' ) ) {
-			self::queue( 'WordPress ' . self::core_version() );
+			// This request still runs the old core; the version is added when the report is sent.
+			self::queue( self::CORE_ITEM );
 		}
 	}
 
@@ -120,7 +122,13 @@ final class DeployWatchers_Notifier {
 			return;
 		}
 
-		DeployWatchers_Client::report( self::summary( array_values( array_unique( $items ) ) ) );
+		$items = array_values( array_unique( $items ) );
+		$core  = array_search( self::CORE_ITEM, $items, true );
+		if ( false !== $core ) {
+			$items[ $core ] = 'WordPress ' . get_bloginfo( 'version' );
+		}
+
+		DeployWatchers_Client::report( self::summary( $items ) );
 	}
 
 	/**
@@ -182,13 +190,12 @@ final class DeployWatchers_Notifier {
 	 * @return string
 	 */
 	private static function plugin_label( $file ) {
-		if ( ! function_exists( 'get_plugin_data' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-
 		$path    = WP_PLUGIN_DIR . '/' . $file;
 		$version = '';
 		if ( '' !== $file && file_exists( $path ) ) {
+			if ( ! function_exists( 'get_plugin_data' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
 			$data    = get_plugin_data( $path, false, false );
 			$version = isset( $data['Version'] ) ? (string) $data['Version'] : '';
 		}
@@ -206,17 +213,5 @@ final class DeployWatchers_Notifier {
 		$dir = dirname( $file );
 
 		return '.' === $dir ? basename( $file, '.php' ) : $dir;
-	}
-
-	/**
-	 * Core version after an update (the global still holds the old one in this request).
-	 *
-	 * @return string
-	 */
-	private static function core_version() {
-		$wp_version = '';
-		include ABSPATH . WPINC . '/version.php';
-
-		return (string) $wp_version;
 	}
 }

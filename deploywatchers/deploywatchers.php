@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       DeployWatchers
  * Plugin URI:        https://deploywatchers.com/?utm_source=wordpress&utm_medium=referral&utm_campaign=wp_plugin_2026_12&utm_content=plugin_uri
- * Description:       Checks your site with DeployWatchers right after plugins, themes or WordPress core are updated: uptime, SSL, redirects, headers, robots.txt, sitemap and more.
- * Version:           1.0.0
+ * Description:       Checks SSL, DNS, redirects, security headers, robots.txt, sitemap and noindex from outside your server after plugin, theme and core updates.
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            DeployWatchers
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DEPLOYWATCHERS_VERSION', '1.0.0' );
+define( 'DEPLOYWATCHERS_VERSION', '1.0.1' );
 define( 'DEPLOYWATCHERS_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-deploywatchers-client.php';
